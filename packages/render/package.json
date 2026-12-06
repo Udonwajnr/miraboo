@@ -1,0 +1,16 @@
+{
+  "name": "@mirabo/render",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.0.0",
+    "@fontsource-variable/fredoka": "^5.0.0",
+    "@fontsource-variable/lora": "^5.0.0",
+    "@fontsource-variable/nunito": "^5.0.0",
+    "@mirabo/contracts": "*",
+    "@mirabo/exercises": "*",
+    "playwright-core": "^1.50.0"
+  }
+}

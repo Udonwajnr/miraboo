@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --font-display: "Fredoka Variable", "DM Sans Variable", system-ui, sans-serif;
+  --color-cream: #fff9e8;
+  --color-paper: #fffdf6;
+  --color-ink: #1e2b26;
+  --color-muted: #5f6f68;
+  --color-line: #e7e0c8;
+  --color-brand: #2c9b76;
+  --color-brand-dark: #217a5c;
+  --color-brand-soft: #ddf3ea;
+  --color-sun: #ffcb57;
+  --color-coral: #f18b83;
+  --color-coral-soft: #fde5e2;
+  --color-sky: #80b7e5;
+  --color-lav: #a997d5;
+}
+
+html, body { background: var(--color-cream); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 3px solid var(--color-sky); outline-offset: 2px; }
+
+/* Exercise drawings carry a plain font stack; give them the real brand font in the preview. */
+.exercise-art svg text { font-family: "Nunito Variable", "Nunito", sans-serif; }

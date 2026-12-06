@@ -1,0 +1,8 @@
+Gemini schema fix and live progress
+packages/ai/src/schema.js
+packages/ai/src/gemini.js
+packages/ai/tests/gemini.test.js
+apps/api/src/presenters.js
+apps/studio/src/lib/api.js
+apps/studio/src/components/MakePanel.jsx
+apps/studio/tests/api.test.js

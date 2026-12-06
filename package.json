@@ -1,0 +1,32 @@
+{
+  "name": "mirabo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mirabo: internal prompt-to-book publishing engine",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "node --test --test-reporter=spec \"packages/*/tests/**/*.test.js\" \"apps/*/tests/**/*.test.js\" \"tests/**/*.test.js\"",
+    "lint": "eslint .",
+    "dev:api": "node --env-file=.env --watch apps/api/src/server.js",
+    "dev:worker": "node --env-file=.env --watch apps/worker/src/index.js",
+    "dev:memory": "node --env-file=.env scripts/dev-memory.js",
+    "dev:studio": "npm run dev --workspace @mirabo/studio",
+    "seed": "node --env-file=.env scripts/seed.js",
+    "smoke:demo": "node --env-file=.env scripts/smoke-demo.js",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "preview": "node --env-file=.env scripts/preview-book.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0"
+  }
+}
