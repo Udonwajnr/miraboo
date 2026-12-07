@@ -22,7 +22,11 @@ const assetSchema = new Schema(
     provider: String,
     model: String,
     license: { type: String, default: "generated" },
-    reviewStatus: { type: String, enum: ["PENDING", "APPROVED", "REJECTED"], default: "PENDING" },
+    reviewStatus: {
+      type: String,
+      enum: ["PENDING", "APPROVED", "REJECTED"],
+      default: "PENDING",
+    },
     candidateOf: Schema.Types.ObjectId, // a regenerated image stays a candidate until accepted
     archivedAt: { type: Date, default: null },
   },
@@ -66,6 +70,8 @@ const exportSchema = new Schema(
     watermarked: { type: Boolean, default: true },
     jobId: Schema.Types.ObjectId,
     notes: [String],
+    print: { type: Boolean, default: false },
+    bleedMm: { type: Number, default: 0 },
   },
   opts,
 );
@@ -76,7 +82,15 @@ const qualityReportSchema = new Schema(
     workspaceId: oid,
     bookId: oid,
     revision: Number,
-    issues: [{ pageId: String, message: String, severity: { type: String, enum: ["INFO", "WARNING", "CRITICAL"] }, code: String, evidence: Schema.Types.Mixed }],
+    issues: [
+      {
+        pageId: String,
+        message: String,
+        severity: { type: String, enum: ["INFO", "WARNING", "CRITICAL"] },
+        code: String,
+        evidence: Schema.Types.Mixed,
+      },
+    ],
     summary: Schema.Types.Mixed,
     jobId: Schema.Types.ObjectId,
     decision: { reviewer: Schema.Types.ObjectId, outcome: String, at: Date },
@@ -85,7 +99,12 @@ const qualityReportSchema = new Schema(
 );
 qualityReportSchema.index({ bookId: 1, revision: -1 });
 
-export const Asset = mongoose.models.Asset ?? mongoose.model("Asset", assetSchema);
-export const UsageLog = mongoose.models.UsageLog ?? mongoose.model("UsageLog", usageLogSchema);
-export const Export = mongoose.models.Export ?? mongoose.model("Export", exportSchema);
-export const QualityReport = mongoose.models.QualityReport ?? mongoose.model("QualityReport", qualityReportSchema);
+export const Asset =
+  mongoose.models.Asset ?? mongoose.model("Asset", assetSchema);
+export const UsageLog =
+  mongoose.models.UsageLog ?? mongoose.model("UsageLog", usageLogSchema);
+export const Export =
+  mongoose.models.Export ?? mongoose.model("Export", exportSchema);
+export const QualityReport =
+  mongoose.models.QualityReport ??
+  mongoose.model("QualityReport", qualityReportSchema);

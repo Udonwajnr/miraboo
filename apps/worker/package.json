@@ -13,6 +13,7 @@
     "@mirabo/queue": "*",
     "@mirabo/render": "*",
     "@mirabo/storage": "*",
-    "playwright-core": "^1.50.0"
+    "playwright-core": "^1.50.0",
+    "sharp": "^0.33.5"
   }
 }

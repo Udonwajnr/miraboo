@@ -1,4 +1,5 @@
 import { microsToUsd } from "@mirabo/db";
+import { getCategory } from "@mirabo/contracts";
 
 export const presentUser = (u) => ({ id: u.id, email: u.email, role: u.role });
 
@@ -11,7 +12,14 @@ export const presentBook = (b) => ({
   approvedAt: b.approvedAt ?? null,
   currentRevision: b.currentRevision,
   outline: b.outline?.blueprint
-    ? { pageCount: b.outline.blueprint.pages.length, plannedAt: b.outline.plannedAt, approved: Boolean(b.outline.approvedAt) && b.outline.revision === b.currentRevision, upToDate: b.outline.revision === b.currentRevision }
+    ? {
+        pageCount: b.outline.blueprint.pages.length,
+        plannedAt: b.outline.plannedAt,
+        approved:
+          Boolean(b.outline.approvedAt) &&
+          b.outline.revision === b.currentRevision,
+        upToDate: b.outline.revision === b.currentRevision,
+      }
     : null,
   budget: {
     limitUsd: microsToUsd(b.budget.limitMicros),
@@ -22,13 +30,21 @@ export const presentBook = (b) => ({
   updatedAt: b.updatedAt,
 });
 
-export const presentPage = (p) => ({ id: p.pageId, order: p.order, type: p.type, revision: p.revision, content: p.content, scene: p.scene });
+export const presentPage = (p) => ({
+  id: p.pageId,
+  order: p.order,
+  type: p.type,
+  revision: p.revision,
+  content: p.content,
+  scene: p.scene,
+});
 
 export const presentJob = (j, steps) => ({
   id: j.id,
   bookId: j.bookId,
   revision: j.revision,
   kind: j.kind,
+  options: j.options ?? null,
   state: j.state,
   stage: j.stage,
   progress: j.progress,
@@ -39,18 +55,44 @@ export const presentJob = (j, steps) => ({
   createdAt: j.createdAt,
   finishedAt: j.finishedAt ?? null,
   ...(steps
-    ? { steps: steps.map((s) => ({ stage: s.stage, state: s.state, attempts: s.attempts, error: s.error, ...(s.stage === "ASSETS" ? { picturesDrawn: Object.keys(s.output?.pages ?? {}).length, sheetsDrawn: Object.keys(s.output?.sheets ?? {}).length } : {}) })) }
+    ? {
+        steps: steps.map((s) => ({
+          stage: s.stage,
+          state: s.state,
+          attempts: s.attempts,
+          error: s.error,
+          ...(s.stage === "ASSETS"
+            ? {
+                picturesDrawn: Object.keys(s.output?.pages ?? {}).length,
+                sheetsDrawn: Object.keys(s.output?.sheets ?? {}).length,
+              }
+            : {}),
+        })),
+      }
     : {}),
 });
 
-export const presentCategory = (c) => ({
-  key: c.key,
-  name: c.name,
-  enabled: c.enabled,
-  ageMin: c.ageMin,
-  ageMax: c.ageMax,
-  priority: c.priority,
-});
+export const presentCategory = (c) => {
+  const meta = getCategory(c.key);
+  return {
+    key: c.key,
+    name: c.name,
+    enabled: c.enabled,
+    status: c.enabled ? "enabled" : "coming_soon",
+    ageMin: c.ageMin,
+    ageMax: c.ageMax,
+    priority: c.priority,
+    group: meta?.group ?? "General Books",
+    description: meta?.description ?? "",
+    family: meta?.family ?? null,
+    strategy: meta?.strategy ?? null,
+    subcategories: meta?.subcategories ?? [],
+    defaults: meta?.defaults ?? null,
+    options: meta?.options ?? [],
+    aliases: meta?.aliases ?? [],
+    pageTypes: meta?.pageTypes ?? c.pageTypes ?? [],
+  };
+};
 
 export const presentAsset = (a) => ({
   id: a.id,
@@ -79,6 +121,8 @@ export const presentExport = (e) => ({
   pageCount: e.pageCount,
   checksum: e.checksum,
   watermarked: e.watermarked,
+  print: Boolean(e.print),
+  bleedMm: e.bleedMm ?? 0,
   notes: e.notes ?? [],
   createdAt: e.createdAt,
   fileUrl: `/api/v1/exports/${e.id}/file`,

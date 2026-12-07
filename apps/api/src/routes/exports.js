@@ -18,7 +18,7 @@ export function exportRoutes({ repos, storage }) {
     const bytes = await storage.get(exp.storageKey);
     res.set({
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="draft-${exp.bookId}-r${exp.revision}.pdf"`,
+      "Content-Disposition": `${exp.print ? "print" : "draft"}-${exp.bookId}-r${exp.revision}.pdf`,
       "Cache-Control": "private, max-age=3600",
       "X-Content-Type-Options": "nosniff",
       ETag: `"${exp.checksum}"`,

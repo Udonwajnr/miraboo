@@ -21,9 +21,11 @@ export const STAGE_QUEUE = {
   COMPOSE: QUEUES.composition,
   PREFLIGHT: QUEUES.preflight,
   DRAFT_PDF: QUEUES.pdf,
+  PRINT_PDF: QUEUES.pdf,
 };
 
-export const createConnection = (redisUrl) => new IORedis(redisUrl, { maxRetriesPerRequest: null });
+export const createConnection = (redisUrl) =>
+  new IORedis(redisUrl, { maxRetriesPerRequest: null });
 
 /**
  * Producer side. Payloads carry ids only (bookId, revision, stepId), never whole documents.
@@ -34,7 +36,14 @@ export function createQueueClient(redisUrl, { prefix = "mirabo" } = {}) {
   const queues = new Map();
   const get = (name) => {
     if (!queues.has(name)) {
-      queues.set(name, new Queue(name, { connection, prefix, defaultJobOptions: { removeOnComplete: 1000, removeOnFail: 5000 } }));
+      queues.set(
+        name,
+        new Queue(name, {
+          connection,
+          prefix,
+          defaultJobOptions: { removeOnComplete: 1000, removeOnFail: 5000 },
+        }),
+      );
     }
     return queues.get(name);
   };
@@ -58,9 +67,18 @@ export function createQueueClient(redisUrl, { prefix = "mirabo" } = {}) {
 }
 
 /** Consumer side. The processor receives the job payload. */
-export function createStageWorker(redisUrl, queueName, processor, { prefix = "mirabo", concurrency = 2 } = {}) {
+export function createStageWorker(
+  redisUrl,
+  queueName,
+  processor,
+  { prefix = "mirabo", concurrency = 2 } = {},
+) {
   const connection = createConnection(redisUrl);
-  const worker = new Worker(queueName, async (job) => processor(job.data), { connection, prefix, concurrency });
+  const worker = new Worker(queueName, async (job) => processor(job.data), {
+    connection,
+    prefix,
+    concurrency,
+  });
   return {
     worker,
     async close() {

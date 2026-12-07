@@ -11,10 +11,14 @@ const jobSchema = new Schema(
     bookId: { ...oid, ref: "Book" },
     revision: { type: Number, required: true },
     kind: { type: String, default: "generate" },
+    options: { type: Schema.Types.Mixed, default: null },
     state: { type: String, enum: JOB_STATE, default: "QUEUED" },
     stage: { type: String, enum: PIPELINE_STAGES, default: null },
     stages: [{ type: String, enum: PIPELINE_STAGES }],
-    progress: { done: { type: Number, default: 0 }, total: { type: Number, default: 0 } },
+    progress: {
+      done: { type: Number, default: 0 },
+      total: { type: Number, default: 0 },
+    },
     idempotencyKey: { type: String, required: true },
     estimatedMicros: { type: Number, default: 0 },
     reservedMicros: { type: Number, default: 0 },
@@ -50,4 +54,5 @@ jobStepSchema.index({ jobId: 1, stage: 1, pageId: 1 }, { unique: true });
 jobStepSchema.index({ state: 1 });
 
 export const Job = mongoose.models.Job ?? mongoose.model("Job", jobSchema);
-export const JobStep = mongoose.models.JobStep ?? mongoose.model("JobStep", jobStepSchema);
+export const JobStep =
+  mongoose.models.JobStep ?? mongoose.model("JobStep", jobStepSchema);
